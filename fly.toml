@@ -1,0 +1,34 @@
+app = "your-app-name"
+
+kill_signal = "SIGINT"
+kill_timeout = 5
+
+[env]
+  # nothing sensitive here — use fly secrets for the token
+  DB_PATH = "/data/metagame_enhanced.db"
+
+[build]
+  image = ""
+
+[deploy]
+  release_command = ""
+
+# Mount persistent volume at /data for SQLite DB
+[[mounts]]
+  source = "metagame-data"
+  destination = "/data"
+
+[[services]]
+  # No HTTP ports required for a polling bot; but Fly requires a check.
+  internal_port = 8080
+  protocol = "tcp"
+
+  [services.concurrency]
+    type = "connections"
+    hard_limit = 25
+    soft_limit = 20
+
+  [[services.ports]]
+    # It is okay to open a port; it won't be used by the bot (polling).
+    handlers = ["http"]
+    port = 8080
